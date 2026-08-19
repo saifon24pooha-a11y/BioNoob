@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Graves' Disease Detective - ปริศนาไทรอยด์เป็นพิษ</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Kanit', -apple-system, sans-serif; touch-action: manipulation; }
+        body { background: linear-gradient(135deg, #0f172a, #1e293b); color: #f8fafc; margin: 0; padding: 15px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .card { background: #1e293b; border: 2px solid #38bdf8; border-radius: 20px; padding: 20px; width: 100%; max-width: 600px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); text-align: center; }
+        h1 { color: #38bdf8; font-size: 1.6rem; margin-bottom: 10px; }
+        h2 { color: #f43f5e; font-size: 1.3rem; }
+        p { font-size: 1.05rem; line-height: 1.5; color: #cbd5e1; }
+        .btn { background: #0284c7; color: white; border: none; padding: 15px 25px; font-size: 1.2rem; font-weight: bold; border-radius: 12px; cursor: pointer; width: 100%; margin: 8px 0; transition: 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        .btn:active { transform: scale(0.97); background: #0369a1; }
+        .btn-opt { background: #334155; text-align: left; font-size: 1rem; border: 1px solid #475569; }
+        .btn-opt:active { background: #475569; }
+        input[type="text"] { width: 100%; padding: 12px; font-size: 1.1rem; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; margin-bottom: 10px; text-align: center; }
+        .timer { font-size: 1.3rem; color: #f59e0b; font-weight: bold; margin: 10px 0; }
+        .hidden { display: none; }
+        .highlight { color: #38bdf8; font-weight: bold; }
+        .badge { background: #f43f5e; color: white; padding: 4px 10px; border-radius: 20px; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <!-- หน้าแรก: สุ่มตัวแทน -->
+    <div id="step-setup">
+        <h1>🩺 ปริศนาเคสไทรอยด์เป็นพิษ</h1>
+        <p>ระบุชื่อกลุ่มในห้องเพื่อสุ่มตัวแทนมาสืบคดี!</p>
+        <input type="text" id="groups-input" value="กลุ่ม 1, กลุ่ม 2, กลุ่ม 3, กลุ่ม 4, กลุ่ม 5">
+        <button class="btn" onclick="spinWheel()" style="background:#f43f5e;">🎲 สุ่มหาผู้โชคดี!</button>
+        <h2 id="selected-group" style="margin-top:20px; font-size: 1.8rem;"></h2>
+        <button id="start-btn" class="btn hidden" onclick="startGame()" style="background:#10b981;">🚀 เริ่มสืบคดีเลย!</button>
+    </div>
+
+    <!-- หน้าเล่นเกม -->
+    <div id="step-game" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge" id="group-name-display">กลุ่ม -</span>
+            <div class="timer">⏱️ เวลา: <span id="time-display">0</span>s</div>
+        </div>
+        <hr style="border-color:#334155; margin:15px 0;">
+        <h3 id="q-title" style="color:#e2e8f0; margin-bottom:5px;">ด่านที่ 1</h3>
+        <p id="q-text" style="min-height: 60px;"></p>
+        <div id="options-container"></div>
+    </div>
+
+    <!-- หน้าสรุปผล -->
+    <div id="step-result" class="hidden">
+        <h1>🎉 ภารกิจสำเร็จ!</h1>
+        <p>กลุ่มตัวแทนไขคดีสวมรอย TSH ได้สำเร็จ</p>
+        <h2 id="final-score" style="font-size:2rem; color:#10b981;"></h2>
+        <p id="final-time"></p>
+        <button class="btn" onclick="location.reload()" style="background:#0284c7;">🔄 เล่นอีกรอบ (สุ่มใหม่)</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            title: "ด่านที่ 1: ตรวจพบความผ��ดปกติ",
+            text: "ผู้ป่วยหญิงตาโปน มือสลับ น้ำหนักลด ตรวจเลือดพบ T3, T4 สูงกว่าปกติ 3 เท่า แต่ทำไมค่า TSH ถึงต่ำมาก (< 0.01 mIU/L)?",
+            options: [
+                { text: "ก. ต่อมใต้สมองฝ่อ ทำให้สร้าง TSH ไม่ได้", correct: false },
+                { text: "ข. เกิด Negative Feedback ยับยั้งต่อมใต้สมอง เพราะฮอร์โมนไทรอยด์ในเลือดสูงมาก", correct: true },
+                { text: "ค. ร่างกายนำ TSH ไปใช้จนหมดอย่างรวดเร็ว", correct: false }
+            ]
+        },
+        {
+            title: "ด่านที่ 2: ความขัดแย้งทางปัญญา",
+            text: "หากต่อมใต้สมองสั่ง 'หยุดปล่อย TSH' แล้ว ทำไมต่อมไทรอยด์ยังคงสร้าง T3, T4 ออกมาไม่หยุด?",
+            options: [
+                { text: "ก. ต่อมไทรอยด์โดนกระตุ้นด้วยสารอื่นที่เลียนแบบ TSH", correct: true },
+                { text: "ข. ระบบ Negative Feedback ทำงานผิดพลาดสั่งให้ผลิตเพิ่ม", correct: false },
+                { text: "ค. ต่อมไทรอยด์ไม่ต้องการการกระตุ้นใดๆ อีกต่อไป", correct: false }
+            ]
+        },
+        {
+            title: "ด่านที่ 3: จับตัวการร้าย!",
+            text: "สารอะไรในร่างกายของผู้ป่วย Graves' Disease ที่ทำหน้าที่ 'เลียนแบบ' TSH ไปจับกับ TSH Receptor?",
+            options: [
+                { text: "ก. Insulin (อินซูลิน)", correct: false },
+                { text: "ข. Cortisol (คอร์ติซอล)", correct: false },
+                { text: "ค. TSI (Thyroid-Stimulating Immunoglobulin)", correct: true }
+            ]
+        }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+    let timer;
+    let seconds = 0;
+    let selectedGroup = "";
+
+    function spinWheel() {
+        const input = document.getElementById('groups-input').value;
+        const groups = input.split(',').map(g => g.trim()).filter(g => g);
+        if(groups.length === 0) return;
+        
+        let count = 0;
+        const interval = setInterval(() => {
+            const random = groups[Math.floor(Math.random() * groups.length)];
+            document.getElementById('selected-group').innerText = "👉 " + random;
+            count++;
+            if(count > 15) {
+                clearInterval(interval);
+                selectedGroup = random;
+                document.getElementById('start-btn').classList.remove('hidden');
+            }
+        }, 80);
+    }
+
+    function startGame() {
+        document.getElementById('step-setup').classList.add('hidden');
+        document.getElementById('step-game').classList.remove('hidden');
+        document.getElementById('group-name-display').innerText = selectedGroup;
+        
+        timer = setInterval(() => {
+            seconds++;
+            document.getElementById('time-display').innerText = seconds;
+        }, 1000);
+
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = questions[currentQ];
+        document.getElementById('q-title').innerText = q.title;
+        document.getElementById('q-text').innerText = q.text;
+        
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+
+        q.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'btn btn-opt';
+            btn.innerText = opt.text;
+            btn.onclick = () => selectOption(opt.correct);
+            container.appendChild(btn);
+        });
+    }
+
+    function selectOption(isCorrect) {
+        if(isCorrect) score += 100;
+        currentQ++;
+        if(currentQ < questions.length) {
+            showQuestion();
+        } else {
+            endGame();
+        }
+    }
+
+    function endGame() {
+        clearInterval(timer);
+        document.getElementById('step-game').classList.add('hidden');
+        document.getElementById('step-result').classList.remove('hidden');
+        
+        document.getElementById('final-score').innerText = `คะแนนที่ได้: ${score} / 300`;
+        document.getElementById('final-time').innerText = `ใช้เวลาไปทั้งหมด: ${seconds} วินาที`;
+    }
+</script>
+</body>
+</html>
